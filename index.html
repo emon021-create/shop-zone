@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHOP ZONE | Premium Store</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f6fa;color:#172033}
+header{background:#10172a;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:bold;color:#f5bd45}
+header button,.btn{background:#f5bd45;color:#151515;border:0;padding:11px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
+.hero{padding:55px 7%;background:linear-gradient(120deg,#10172a,#293b65);color:white}
+.hero h1{font-size:36px;margin-bottom:12px}
+.hero p{color:#d4d9e5;line-height:1.6}
+.hero .btn{display:inline-block;margin-top:20px}
+section{padding:28px 5%}
+.section-title{margin-bottom:20px;font-size:23px}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.categories button{padding:10px 15px;border:1px solid #ddd;border-radius:20px;background:white;cursor:pointer}
+.categories button.active{background:#10172a;color:white}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;margin-bottom:20px;font-size:15px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.product{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 14px #0000000b}
+.product img{width:100%;height:145px;object-fit:cover;background:#e8eaf0}
+.product-info{padding:12px}
+.product h3{font-size:16px;margin-bottom:8px}
+.product p{font-size:13px;color:#687080;margin-bottom:10px}
+.price{font-weight:bold;color:#bd851a;margin-bottom:12px}
+.product button{width:100%;padding:10px;background:#10172a;color:white;border:0;border-radius:8px;cursor:pointer}
+.panel{background:white;padding:20px;border-radius:13px;margin:20px 5%}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:8px 0 14px;font-size:15px}
+label{font-weight:bold;font-size:14px}
+.hidden{display:none}
+.cart-item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+footer{background:#10172a;color:white;text-align:center;padding:28px;line-height:1.8}
+.notice{background:#fff6df;padding:12px;border-radius:8px;font-size:13px;color:#745316;line-height:1.5}
+@media(min-width:700px){.products{grid-template-columns:repeat(4,1fr)}.hero h1{font-size:48px}.product img{height:190px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">SHOP ZONE 🛍️</div>
+ <button onclick="showCart()">🛒 Cart (<span id="count">0</span>)</button>
+</header>
+
+<div class="hero">
+ <h1>Welcome to SHOP ZONE</h1>
+ <p>Your One-Stop Shopping Destination.<br>
+ Discover Digital & Physical Products.</p>
+ <button class="btn" onclick="document.getElementById('shop').scrollIntoView()">Explore Products →</button>
+</div>
+
+<section id="shop">
+ <h2 class="section-title">Explore Our Products</h2>
+ <input class="search" id="search" placeholder="🔍 Search products..." oninput="render()">
+ <div class="categories">
+  <button class="active" onclick="filter('All',this)">All</button>
+  <button onclick="filter('Digital',this)">Digital</button>
+  <button onclick="filter('Physical',this)">Physical</button>
+ </div>
+ <div class="products" id="products"></div>
+</section>
+
+<div class="panel hidden" id="cart">
+ <h2>Your Shopping Cart 🛒</h2>
+ <div id="cartItems"></div>
+ <h3 id="total" style="margin:18px 0">Total: ৳0</h3>
+ <button class="btn" onclick="checkout()">Proceed to Checkout</button>
+ <button onclick="hidePanels()" style="padding:10px;margin-left:8px">Continue Shopping</button>
+</div>
+
+<div class="panel hidden" id="checkout">
+ <h2>Checkout</h2>
+ <form onsubmit="placeOrder(event)">
+  <label>Full Name</label>
+  <input id="customer" required placeholder="Your name">
+  <label>Phone Number</label>
+  <input id="phone" required placeholder="Your phone number">
+  <label>Delivery Address (Physical Products)</label>
+  <textarea id="address" placeholder="Your address"></textarea>
+  <label>Payment Method</label>
+  <select id="payment" required>
+   <option value="">Select Payment</option>
+   <option>bKash</option>
+   <option>Nagad</option>
+   <option>Rocket</option>
+   <option>Binance</option>
+  </select>
+  <div class="notice">
+   Manual payment is selected. Payment instructions and merchant details will be provided by the store administrator. Do not send money until verified instructions are available.
+  </div>
+  <label>Transaction ID / Payment Reference</label>
+  <input id="trx" placeholder="Payment reference (if paid)">
+  <label>Payment Proof (optional)</label>
+  <input type="file" id="proof" accept="image/*">
+  <button class="btn" type="submit">Submit Order</button>
+ </form>
+</div>
+
+<div class="panel" id="confirmation" hidden>
+ <h2>Order Submitted!</h2>
+ <p id="orderMessage"></p>
+</div>
+
+<footer>
+ <h2>SHOP ZONE 🛍️</h2>
+ <p>Digital & Physical Shopping Store</p>
+ <p>© 2026 SHOP ZONE. All Rights Reserved.</p>
+</footer>
+
+<script>
+let items=[
+ {id:1,name:"Premium Digital Item",type:"Digital",price:500,img:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500"},
+ {id:2,name:"Digital Service",type:"Digital",price:300,img:"https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500"},
+ {id:3,name:"Premium Accessories",type:"Physical",price:850,img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"},
+ {id:4,name:"Smart Gadget",type:"Physical",price:1200,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"}
+];
+let cart=[];
+let category="All";
+
+function render(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let filtered=items.filter(p=>(category==="All"||p.type===category)&&p.name.toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=filtered.map(p=>`
+ <div class="product">
+ <img src="${p.img}" alt="${p.name}">
+ <div class="product-info">
+ <h3>${p.name}</h3><p>${p.type} Product</p>
+ <div class="price">৳${p.price.toLocaleString()}</div>
+ <button onclick="add(${p.id})">Add to Cart +</button>
+ </div></div>`).join("");
+}
+function filter(c,b){
+ category=c;
+ document.querySelectorAll(".categories button").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");render();
+}
+function add(id){
+ let p=items.find(x=>x.id===id);
+ let found=cart.find(x=>x.id===id);
+ if(found)found.qty++;else cart.push({...p,qty:1});
+ update();
+}
+function update(){
+ document.getElementById("count").innerText=cart.reduce((a,b)=>a+b.qty,0);
+ document.getElementById("cartItems").innerHTML=cart.map(p=>`
+ <div class="cart-item"><span>${p.name} × ${p.qty}</span><b>৳${(p.price*p.qty).toLocaleString()}</b></div>`).join("")||"Your cart is empty.";
+ document.getElementById("total").innerText="Total: ৳"+cart.reduce((a,b)=>a+b.price*b.qty,0).toLocaleString();
+}
+function hidePanels(){
+ document.getElementById("cart").classList.add("hidden");
+ document.getElementById("checkout").classList.add("hidden");
+}
+function showCart(){
+ hidePanels();document.getElementById("cart").classList.remove("hidden");
+ update();document.getElementById("cart").scrollIntoView();
+}
+function checkout(){
+ if(!cart.length)return alert("Your cart is empty!");
+ document.getElementById("cart").classList.add("hidden");
+ document.getElementById("checkout").classList.remove("hidden");
+ document.getElementById("checkout").scrollIntoView();
+}
+function placeOrder(e){
+ e.preventDefault();
+ let order={
+  customer:document.getElementById("customer").value,
+  phone:document.getElementById("phone").value,
+  address:document.getElementById("address").value,
+  payment:document.getElementById("payment").value,
+  reference:document.getElementById("trx").value,
+  products:cart.map(p=>p.name+" x "+p.qty),
+  total:cart.reduce((a,b)=>a+b.price*b.qty,0)
+ };
+ let orders=JSON.parse(localStorage.getItem("shopOrders")||"[]");
+ orders.push({...order,date:new Date().toISOString()});
+ localStorage.setItem("shopOrders",JSON.stringify(orders));
+ document.getElementById("checkout").classList.add("hidden");
+ document.getElementById("confirmation").hidden=false;
+ document.getElementById("orderMessage").innerText=
+ "Thank you, "+order.customer+"! Your order has been recorded on this device. Order total: ৳"+order.total+". This is a demo order, not yet sent to the store.";
+ cart=[];update();
+ document.getElementById("confirmation").scrollIntoView();
+}
+render();update();
+</script>
+</body>
+</html>
